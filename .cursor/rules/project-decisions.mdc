@@ -1,0 +1,19 @@
+---
+description: Load Secure Knowledge Assistant decisions at the start of every chat
+alwaysApply: true
+---
+
+# Read project decisions first
+
+Your first action in every chat in this repository is to read `DECISIONS.md` at the repository root and follow it. Do not implement, edit, or answer architecture questions until you have read it.
+
+Do not index `DECISIONS.md` or `the_dataset_at_a_glance.md`. Do not put either file into prompts, embeddings, or the vector store.
+
+If the file cannot be read, still keep these constraints:
+
+- Plain JavaScript at the repository root. Express `POST /ask` plus a stdio MCP server. No HTTP MCP server.
+- Chroma in `docker-compose.yml`. Index only with `npm run index`.
+- `LLM_PROVIDER` switches Google AI Studio and Ollama. Implement both.
+- Do not index leave policy v1. Team comes only from `hr_key`, `finance_key`, or `general_key`.
+- Rerank with the active chat model. Same "not found" reply for hidden and missing documents.
+- Evaluation Q&A and the accuracy report are a later phase.
