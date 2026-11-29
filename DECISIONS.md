@@ -31,8 +31,8 @@ Evaluation questions and the accuracy report are a later phase. Do not invent a 
 LLM_PROVIDER=google
 
 GOOGLE_API_KEY=
-GOOGLE_CHAT_MODEL=gemini-2.0-flash
-GOOGLE_EMBEDDING_MODEL=text-embedding-004
+GOOGLE_CHAT_MODEL=gemini-3.5-flash-lite
+GOOGLE_EMBEDDING_MODEL=gemini-embedding-001
 
 OLLAMA_BASE_URL=http://localhost:11434
 OLLAMA_CHAT_MODEL=llama3.2
@@ -42,8 +42,8 @@ OLLAMA_EMBEDDING_MODEL=nomic-embed-text
 - `LLM_PROVIDER=google` uses Google AI Studio for chat and embeddings (one `GOOGLE_API_KEY`).
 - `LLM_PROVIDER=ollama` uses local Ollama for chat and embeddings.
 - Implement both providers behind one interface.
+- Re-run `npm run index` after changing the provider or the embedding model. Do not mix vectors from two embedding models in one collection.
 - Ollama is not a Compose service. From Docker on a Mac, the app reaches the host with `http://host.docker.internal:11434`.
-- Re-run `npm run index` after changing the embedding model. Do not mix vectors from two embedding models in one collection.
 
 ## Corpus
 
@@ -98,7 +98,7 @@ Write one JSON object per line to stdout. Include time, team, tool, query, and o
 
 ## Defaults
 
-- Google chat model `gemini-2.0-flash`, embedding model `text-embedding-004`.
+- Google chat model `gemini-3.5-flash-lite`, embedding model `gemini-embedding-001`. Heavier Gemini chat models currently hang on `generateContent` for this key, and `gemini-2.5-flash` is not available to new users.
 - Ollama chat model `llama3.2`, embedding model `nomic-embed-text`.
 - README includes a Mermaid diagram of the agent graph.
 - The 4–5 minute screen recording happens after the app runs. Do not block implementation on it.
