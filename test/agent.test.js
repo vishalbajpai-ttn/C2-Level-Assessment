@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildAgent } from "../src/agent.js";
-import { selectPassages } from "../src/retrieve.js";
+import { rerankCandidates, selectPassages } from "../src/retrieve.js";
 
 const passage = {
   id: "hr-leave-policy:2.0:annual-leave",
@@ -35,6 +35,23 @@ test("keeps only ids the reranker was given", () => {
   assert.deepEqual(selectPassages('{"ids":["missing","other"]}', candidates).map((item) => item.id), ["other"]);
   assert.deepEqual(selectPassages('{"ids":[]}', candidates), []);
   assert.equal(selectPassages("not json", candidates).length, 2);
+});
+
+test("keeps the closest vector match when the reranker picks other passages", async () => {
+  const top = { ...passage, id: "top", section: "Air Travel" };
+  const other = { ...passage, id: "other", section: "Sick Leave" };
+  const picked = await rerankCandidates({
+    question: "When can I fly business class?",
+    candidates: [top, other],
+    completeFn: async () => '{"ids":["other"]}',
+  });
+  assert.deepEqual(picked.map((item) => item.id), ["top", "other"]);
+  const none = await rerankCandidates({
+    question: "What is the CEO salary?",
+    candidates: [top, other],
+    completeFn: async () => '{"ids":[]}',
+  });
+  assert.deepEqual(none, []);
 });
 
 test("rewrites a weak search once and then answers with the passage citation", async () => {

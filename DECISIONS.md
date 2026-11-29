@@ -43,7 +43,7 @@ OLLAMA_EMBEDDING_MODEL=nomic-embed-text
 - `LLM_PROVIDER=ollama` uses local Ollama for chat and embeddings.
 - Implement both providers behind one interface.
 - Re-run `npm run index` after changing the provider or the embedding model. Do not mix vectors from two embedding models in one collection.
-- Ollama is not a Compose service. From Docker on a Mac, the app reaches the host with `http://host.docker.internal:11434`.
+- Ollama runs as a Compose service (`ollama`) with a one-shot `ollama-pull` job that installs `OLLAMA_CHAT_MODEL` and `OLLAMA_EMBEDDING_MODEL` into the `ollama-models` volume. The app container reaches it at `http://ollama:11434`. On macOS this runs on the CPU, not the GPU. To use the host GPU, run Ollama on the host and point `OLLAMA_BASE_URL` at `http://host.docker.internal:11434`.
 
 ## Corpus
 

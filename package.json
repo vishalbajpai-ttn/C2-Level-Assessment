@@ -10,7 +10,9 @@
     "start": "node src/server.js",
     "index": "node src/index-docs.js",
     "mcp": "node src/mcp.js",
-    "test": "node --test"
+    "test": "node --test",
+    "eval": "node eval/run.js",
+    "eval:all": "node eval/run.js"
   },
   "dependencies": {
     "@langchain/core": "1.5.1",
