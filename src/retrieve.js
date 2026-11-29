@@ -42,5 +42,9 @@ export async function rerankCandidates({ question, candidates, completeFn = comp
     system: RERANK_SYSTEM,
     user: `Question: ${question}\n\n${listing}`,
   });
-  return selectPassages(raw, candidates);
+  const picked = selectPassages(raw, candidates);
+  // The reranker can drop the closest vector match. If it chose anything, keep that match too.
+  const best = candidates[0];
+  if (picked.length === 0 || picked.includes(best)) return picked;
+  return [best, ...picked].slice(0, 4);
 }

@@ -137,6 +137,7 @@ async function ollamaComplete({ system, user, config }) {
     body: JSON.stringify({
       model: config.ollamaChatModel,
       stream: false,
+      options: { temperature: 0 },
       messages: [
         { role: "system", content: system },
         { role: "user", content: user },
