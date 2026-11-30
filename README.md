@@ -89,13 +89,44 @@ Claude Desktop starts the stdio server. Point `API_KEY` at one test key and set 
 
 Tools: `search_knowledge`, `get_document_section`, and `list_sources`. None of them accept a team argument.
 
-## Full stack
+## Docker Compose
+
+The repo root `Dockerfile` runs the API. `frontend/Dockerfile` builds the React UI and serves it with nginx, proxying `POST /ask` to the `app` service.
+
+| Service | Port (host) | Role |
+| --- | --- | --- |
+| `chroma` | 8000 | Vector store |
+| `ollama` | 11434 | Local models when `LLM_PROVIDER=ollama` |
+| `app` | 3000 | Express API |
+| `frontend` | 5173 | Web UI |
+
+Start the full stack (Chroma, Ollama model pull, API, UI):
 
 ```bash
-docker compose up --build
+docker compose up --build -d
 ```
 
-Then run `npm run index` on the host so the published Chroma port receives the embeddings. The app container reads that same data at `http://chroma:8000`.
+Index the corpus once (required before `/ask` works). Either on the host:
+
+```bash
+npm run index
+```
+
+Or inside Compose (same image and env as `app`):
+
+```bash
+docker compose --profile index run --rm index
+```
+
+Open [http://localhost:5173](http://localhost:5173) for the UI, or call the API on port 3000. Do not run `npm start` on the host while the `app` container is bound to port 3000.
+
+API-only or Chroma-only:
+
+```bash
+docker compose up -d chroma app
+```
+
+Copy `.env` from `.env.example` before the first `docker compose up`; the `app` and `index` services read it via `env_file`.
 
 ## Tests
 

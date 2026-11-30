@@ -51,6 +51,33 @@ services:
       ollama-pull:
         condition: service_completed_successfully
 
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      app:
+        condition: service_started
+
+  # One-shot: embed sample_docs into Chroma. Does not run on `docker compose up`.
+  index:
+    build: .
+    profiles: [index]
+    env_file:
+      - .env
+    environment:
+      CHROMA_URL: http://chroma:8000
+      OLLAMA_BASE_URL: http://ollama:11434
+    command: ["node", "src/index-docs.js"]
+    depends_on:
+      chroma:
+        condition: service_started
+      ollama-pull:
+        condition: service_completed_successfully
+    restart: "no"
+
 volumes:
   chroma-data:
   ollama-models:
