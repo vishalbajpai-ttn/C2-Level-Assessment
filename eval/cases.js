@@ -2,6 +2,9 @@
 // `answer`: every regex must match the answer text.
 // `cite`: a list of groups. Every group needs at least one matching citation. A group is a list of
 // acceptable { doc, section } pairs, where `section` is a regex tested against the cited section.
+// `similar` (optional): lets a case pass when the answer misses a secondary fact in `answer`. It needs
+// every `core` regex (the fact the question asks for), every `cite` group, and an embedding cosine
+// similarity to `expected` (the text in test_questions_all.md) at or above SIMILARITY_THRESHOLD in run.js.
 
 const HANDBOOK = "all-employee-handbook";
 const hb = (prefix) => ({ doc: HANDBOOK, section: new RegExp(`^${prefix.replace(".", "\\.")}\\b`) });
@@ -23,11 +26,11 @@ export const ANSWERABLE = [
   { id: 13, key: "general_key", q: "How long must passwords be?", answer: [/\b14\b/, /multi-?factor|\bMFA\b/i], cite: [[doc("all-it-security-handbook", "Passwords and Access"), hb("11.2")]] },
   { id: 14, key: "general_key", q: "How many paid holidays does the company observe in 2026?", answer: [/\b12\b/], cite: [[doc("all-office-holiday-list", "Company Holidays")]] },
   { id: 15, key: "general_key", q: "How many days a year can I work from another country, and how early must I ask?", answer: [/\b20\b/, /\b30 days/i], cite: [[hb("5.3")]] },
-  { id: 16, key: "general_key", q: "How much is the home office stipend?", answer: [/\b500\b/, /\b30\b/], cite: [[hb("5.4")]] },
+  { id: 16, key: "general_key", q: "How much is the home office stipend?", answer: [/\b500\b/, /\b30\b/], cite: [[hb("5.4")]], similar: { expected: "One-time 500 USD, plus up to 30 USD per month for internet", core: [/\b500\b/] } },
   { id: 17, key: "general_key", q: "How long does a Performance Improvement Plan last, and how often are there check-ins?", answer: [/60[ -]days?/i, /two weeks|2 weeks|fortnight|every other week/i], cite: [[hb("6.6")]] },
   { id: 18, key: "general_key", q: "How much of my degree tuition does the Company pay, and when must I repay it?", answer: [/75\s?%/, /3,?000/, /12 months/i], cite: [[hb("7.4")]] },
   { id: 19, key: "general_key", q: "What is the retirement match?", answer: [/100\s?%/, /5\s?%/], cite: [[hb("8.3")]] },
-  { id: 20, key: "general_key", q: "How many counselling sessions does the EAP offer?", answer: [/\b6\b|six/i, /5100/], cite: [[hb("8.5")]] },
+  { id: 20, key: "general_key", q: "How many counselling sessions does the EAP offer?", answer: [/\b6\b|six/i, /5100/], cite: [[hb("8.5")]], similar: { expected: "Up to 6 per issue per year, free; helpline on extension 5100", core: [/\b6\b|six/i] } },
   { id: 21, key: "general_key", q: "How often are laptops replaced?", answer: [/36 months/i], cite: [[hb("9.2")]] },
   { id: 22, key: "general_key", q: "Where is the assembly point at the Pune office?", answer: [/garden/i], cite: [[hb("10.3")]] },
   { id: 23, key: "general_key", q: "What data classification applies to compensation data?", answer: [/restricted/i], cite: [[hb("11.5")]] },

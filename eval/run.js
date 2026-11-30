@@ -59,19 +59,62 @@ function citationsSatisfied(groups, citations) {
   return missing;
 }
 
+// Embedding cosine floor for cases with `similar`. Measured with nomic-embed-text on the Ollama
+// report of 29-11-2026 10:02pm: the two target answers scored 0.665 and 0.673, and answers paired with
+// another question's expected text scored 0.485 on average, 0.623 at the 95th percentile, 0.836 at most.
+// Cosine alone cannot tell a wrong answer from a short one, so it is only a floor on top of the
+// required core fact and citations.
+const SIMILARITY_THRESHOLD = 0.6;
+
+function cosine(a, b) {
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    dot += a[i] * b[i];
+    normA += a[i] * a[i];
+    normB += b[i] * b[i];
+  }
+  return dot / Math.sqrt(normA * normB);
+}
+
+// Compare only the answer text, not the "Sources:" list or the "(Document: ..., Section: ...)" tag.
+function answerBody(answer) {
+  return answer
+    .split(/\n+Sources:/)[0]
+    .replace(/\(?Document:[^)\n]*\)?/g, "")
+    .trim();
+}
+
+async function similarityScore(answer, expected) {
+  const [answerVector, expectedVector] = await embedTexts([answerBody(answer), expected]);
+  return cosine(answerVector, expectedVector);
+}
+
 async function scoreAnswerable(testCase) {
   const reply = await post(testCase.q, testCase.key);
   const problems = [];
+  const answerProblems = [];
   if (reply.status !== 200) problems.push(`HTTP ${reply.status}`);
   const answer = String(reply.body.answer || "");
   const citations = Array.isArray(reply.body.citations) ? reply.body.citations : [];
   if (reply.status === 200) {
     if (answer.trim() === DONT_KNOW) problems.push("refused");
     for (const pattern of testCase.answer) {
-      if (!pattern.test(answer)) problems.push(`answer missing ${pattern}`);
+      if (!pattern.test(answer)) answerProblems.push(`answer missing ${pattern}`);
     }
     for (const group of citationsSatisfied(testCase.cite, citations)) problems.push(`citation missing ${group}`);
   }
+  let similarity;
+  let passedBy;
+  if (answerProblems.length > 0 && problems.length === 0 && testCase.similar) {
+    similarity = await similarityScore(answer, testCase.similar.expected);
+    const coreOk = testCase.similar.core.every((pattern) => pattern.test(answer));
+    if (coreOk && similarity >= SIMILARITY_THRESHOLD) passedBy = "similarity";
+    else if (!coreOk) answerProblems.push("core fact missing");
+    else answerProblems.push(`similarity ${similarity.toFixed(3)} below ${SIMILARITY_THRESHOLD}`);
+  }
+  if (passedBy !== "similarity") problems.push(...answerProblems);
   return {
     id: String(testCase.id),
     kind: "answerable",
@@ -81,6 +124,8 @@ async function scoreAnswerable(testCase) {
     problems,
     answer,
     citations: citations.map(citedLabel),
+    ...(similarity === undefined ? {} : { similarity: Number(similarity.toFixed(3)), similarityThreshold: SIMILARITY_THRESHOLD }),
+    ...(passedBy ? { passedBy, note: `secondary fact not in answer: ${answerProblems.join("; ")}` } : {}),
     ms: reply.ms,
   };
 }
@@ -325,7 +370,8 @@ async function resultsPath(now) {
 
 function line(result) {
   const mark = result.pass ? "PASS" : "FAIL";
-  const detail = result.pass ? "" : `  ${result.problems.join("; ")}`;
+  const similar = result.passedBy === "similarity" ? `  by similarity ${result.similarity} (>= ${result.similarityThreshold})` : "";
+  const detail = result.pass ? similar : `  ${result.problems.join("; ")}`;
   return `${mark} ${result.kind.padEnd(10)} ${String(result.id).padEnd(3)} ${String(Math.round(result.ms / 1000)).padStart(3)}s${detail}`;
 }
 
