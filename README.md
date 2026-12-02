@@ -135,3 +135,7 @@ npm test
 ```
 
 The evaluation question set and accuracy report are a later phase. They are not part of indexing or the agent.
+
+## Learning guides
+
+RAG learning guides are numbered in [`rag-learning-path/`](./rag-learning-path/0-readme.md) (`0-readme.md` through `8-api-reference.md`). Start at [`rag-learning-path/0-readme.md`](./rag-learning-path/0-readme.md).
