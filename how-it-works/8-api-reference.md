@@ -1,8 +1,31 @@
-# Features
+# 8. API and operations reference
+
+Read guides **0–7** first for RAG design rationale. This file is the **contract** for the running backend.
+
+## What this application uses (summary)
+
+Express `POST /ask`, LangGraph agent, Chroma retrieval with team ACL, LLM rerank, Google/Ollama providers, stdio MCP (`search_knowledge`, `get_document_section`, `list_sources`), manual index, structured JSON logs, Docker Compose (API + frontend + Chroma + Ollama).
+
+## Why a separate reference doc
+
+- Learning guides compare **alternatives**; this doc states **exact behavior**, limits, and config — what operators and integrators need day to day.
+- Numbered **8** so it does not interrupt the conceptual learning path but stays one click away.
+
+## Alternatives to this documentation shape
+
+| Alternative | When it fits | Why we use §1–19 reference instead |
+| --- | --- | --- |
+| OpenAPI-only spec | Machine clients only | MCP and agent behavior need prose beyond OpenAPI. |
+| Single giant ARCHITECTURE.md | Tiny microservices | RAG topics split across guides 1–7 for study order. |
+| Auto-generated docs from code | Large teams | Assessment expects human-readable feature list and limits. |
+
+---
 
 This document explains each feature of the Secure Knowledge Assistant backend. It covers the API, the agent, retrieval, access control, indexing, the MCP server, logging, configuration, and tests. The frontend in `frontend/` is out of scope.
 
-For setup steps, see `README.md`. For the locked design rules, see `DECISIONS.md`.
+For setup steps, see [`README.md`](../README.md). For the locked design rules, see [`DECISIONS.md`](../DECISIONS.md).
+
+**Deep dives:** start at [`0-readme.md`](./0-readme.md).
 
 ## 1. Question answering API (`POST /ask`)
 
@@ -220,7 +243,7 @@ Runtime behavior, such as the 12-candidate limit and the 4-passage limit, is fix
 
 ## 17. Docker Compose
 
-`docker-compose.yml` runs Chroma, Ollama, a one-shot job that pulls the Ollama models, and the API as `app`. The app waits for Chroma, and for the model pull to succeed, before it starts. Indexing still runs separately with `npm run index`, as described in `README.md`.
+`docker-compose.yml` runs Chroma, Ollama, a one-shot model pull, the API as `app`, and the web UI as `frontend` (port 5173). Indexing still runs separately — see [`1-document-indexing.md`](./1-document-indexing.md) and [`../README.md`](../README.md).
 
 ## 18. Evaluation harness (`npm run eval`)
 
